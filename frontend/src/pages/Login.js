@@ -12,55 +12,67 @@ function Login() {
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
-  e.preventDefault();
-  setError("");
+    e.preventDefault();
+    setError("");
 
-  // ✅ ADMIN LOGIN (STATIC)
-  if (role === "admin") {
-    if (
-      email === "admin@onlinetuition.com" &&
-      password === "admin123"
-    ) {
-      localStorage.clear();
+    // ✅ ADMIN LOGIN (STATIC)
+    if (role === "admin") {
+      if (
+        email === "admin@onlinetuition.com" &&
+        password === "admin123"
+      ) {
+        localStorage.clear();
+        localStorage.setItem("user", JSON.stringify({ email, role: "admin" }));
+        localStorage.setItem("userRole", "admin");
+        localStorage.setItem("role", "admin");
+        navigate("/admin-dashboard");
+      } else {
+        setError("Invalid admin credentials");
+      }
+      return;
+    }
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify({ email, role: "admin" })
+    // ✅ EMPLOYEE / TRAINEE LOGIN
+    try {
+      const apiRole = role === "trainee" ? "teacher" : role;
+
+      const res = await axios.post(
+        `${API_BASE_URL}/api/auth/${apiRole}/login`,
+        { email, password }
       );
 
-      localStorage.setItem("userRole", "admin");
-      localStorage.setItem("role", "admin");
+      if (res.data.success) {
+        localStorage.clear();
 
-      navigate("/admin-dashboard");
-    } else {
-      setError("Invalid admin credentials");
+        const userData = res.data.user;
+
+        localStorage.setItem("user", JSON.stringify(userData));
+        localStorage.setItem("userRole", role);
+        localStorage.setItem("role", role);
+
+        // ✅ Store teacher/trainee data separately so TraineeSubjects can find it
+        if (role === "trainee") {
+          // Normalize the id field — backend may return _id or id
+          const traineeData = {
+            ...userData,
+            id: userData._id || userData.id,
+            name: `${userData.firstName || ""} ${userData.lastName || ""}`.trim()
+          };
+          localStorage.setItem("teacher", JSON.stringify(traineeData));
+          navigate("/teacher-dashboard");
+        }
+
+        if (role === "employee") {
+          navigate("/employee-dashboard");
+        }
+
+      } else {
+        setError(res.data.message || "Login failed");
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Login failed");
     }
-    return;
-  }
-
-  // ✅ EMPLOYEE / TEACHER LOGIN
-  try {
-    const res = await axios.post(
-      `${API_BASE_URL}/api/auth/${role}/login`,
-      { email, password }
-    );
-
-    if (res.data.success) {
-      localStorage.clear();
-
-      localStorage.setItem("user", JSON.stringify(res.data.user));
-      localStorage.setItem("userRole", role);
-      localStorage.setItem("role", role);
-
-      if (role === "employee") navigate("/employee-dashboard");
-      if (role === "teacher") navigate("/teacher-dashboard");
-    } else {
-      setError(res.data.message || "Login failed");
-    }
-  } catch (err) {
-    setError(err.response?.data?.message || "Login failed");
-  }
-};
+  };
 
   return (
     <div className="login-wrapper">
@@ -78,10 +90,10 @@ function Login() {
 
           <button
             type="button"
-            className={role === "teacher" ? "active" : ""}
-            onClick={() => setRole("teacher")}
+            className={role === "trainee" ? "active" : ""}
+            onClick={() => setRole("trainee")}
           >
-            Teacher
+            Trainee
           </button>
 
           <button

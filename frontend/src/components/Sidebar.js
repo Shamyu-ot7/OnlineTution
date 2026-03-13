@@ -12,7 +12,8 @@ import {
   FaVideo,
   FaUserGraduate,
   FaChalkboardTeacher,
-  FaExclamationTriangle
+  FaExclamationTriangle,
+  FaCalendarAlt
 } from 'react-icons/fa';
 
 import '../styles/sidebar.css';
@@ -38,21 +39,29 @@ const menuConfig = {
     { to: '/live-class', icon: FaVideo, label: 'Live Class' }
   ],
 
+  // ✅ TRAINEE MENU
+  trainee: [
+    { to: '/teacher-dashboard', icon: FaChartBar, label: 'Dashboard' },
+    { to: '/teacher-subjects', icon: FaBookOpen, label: 'Subjects' },
+    { to: '/teacher-assignments', icon: FaTasks, label: 'Assignments' },
+    { to: '/take-attendance', icon: FaUserCheck, label: 'Attendance' },
+    { to: '/student-queries', icon: FaQuestionCircle, label: 'Queries' },
+    { to: '/live-class', icon: FaVideo, label: 'Live Class' },
+    { to: '/teacher-schedule', icon: FaCalendarAlt, label: 'Schedule' }
+  ],
+
   // ✅ ADMIN MENU
   admin: [
     { to: '/admin-dashboard', icon: FaChartBar, label: 'Dashboard' },
     { to: '/manage-employee', icon: FaUserGraduate, label: 'Employee' },
-    { to: '/manage-teachers', icon: FaChalkboardTeacher, label: 'Trainees' }, // ✅ renamed
+    { to: '/manage-teachers', icon: FaChalkboardTeacher, label: 'Faculty' },
     { to: '/payments', icon: FaCreditCard, label: 'Payments' },
     { to: '/subjects', icon: FaBookOpen, label: 'Subjects' },
-    { to: '/assignments', icon: FaTasks, label: 'Assignments' },
-    { to: '/live-class', icon: FaVideo, label: 'Live Class' },
     { to: '/alerts', icon: FaExclamationTriangle, label: 'System Alerts' }
   ]
 };
 
 const Sidebar = ({ isOpen, setIsOpen, isMobile }) => {
-
   const userRole = localStorage.getItem('userRole');
 
   if (!userRole) return null;
