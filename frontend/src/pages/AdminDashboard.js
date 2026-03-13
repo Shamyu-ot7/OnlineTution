@@ -9,7 +9,6 @@ const AdminDashboard = () => {
   const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // Fetch pending employees & teachers
   const fetchPending = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/pending`);
@@ -30,8 +29,12 @@ const AdminDashboard = () => {
     if (!selectedEmployee) return;
     setLoading(true);
     await fetch(
-      `${API_BASE_URL}/api/admin/approve-employee/${selectedEmployee._id}`,
-      { method: "PUT" }
+      `${API_BASE_URL}/api/employee/${selectedEmployee._id}/approve`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "Approved" })
+      }
     );
     setSelectedEmployee(null);
     fetchPending();
@@ -43,34 +46,46 @@ const AdminDashboard = () => {
     if (!selectedEmployee) return;
     setLoading(true);
     await fetch(
-      `${API_BASE_URL}/api/admin/reject-employee/${selectedEmployee._id}`,
-      { method: "PUT" }
+      `${API_BASE_URL}/api/employee/${selectedEmployee._id}/approve`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "Rejected" })
+      }
     );
     setSelectedEmployee(null);
     fetchPending();
     setLoading(false);
   };
 
-  // Approve Teacher
+  // Approve Teacher/Trainee
   const approveTeacher = async () => {
     if (!selectedTeacher) return;
     setLoading(true);
     await fetch(
-      `${API_BASE_URL}/api/admin/approve-teacher/${selectedTeacher._id}`,
-      { method: "PUT" }
+      `${API_BASE_URL}/api/admin/trainees/${selectedTeacher._id}/status`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: true })
+      }
     );
     setSelectedTeacher(null);
     fetchPending();
     setLoading(false);
   };
 
-  // Reject Teacher
+  // Reject Teacher/Trainee
   const rejectTeacher = async () => {
     if (!selectedTeacher) return;
     setLoading(true);
     await fetch(
-      `${API_BASE_URL}/api/admin/reject-teacher/${selectedTeacher._id}`,
-      { method: "PUT" }
+      `${API_BASE_URL}/api/admin/trainees/${selectedTeacher._id}/status`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: false })
+      }
     );
     setSelectedTeacher(null);
     fetchPending();
@@ -97,9 +112,7 @@ const AdminDashboard = () => {
                 setSelectedTeacher(null);
               }}
             >
-              <strong>
-                {emp.firstName} {emp.lastName}
-              </strong>
+              <strong>{emp.firstName} {emp.lastName}</strong>
               <span>{emp.email}</span>
             </div>
           ))
@@ -109,42 +122,27 @@ const AdminDashboard = () => {
       {selectedEmployee && (
         <div className="detail-box">
           <h3>Employee Details</h3>
-          <p>
-            <strong>First Name:</strong> {selectedEmployee.firstName}
-          </p>
-          <p>
-            <strong>Last Name:</strong> {selectedEmployee.lastName}
-          </p>
-          <p>
-            <strong>Email:</strong> {selectedEmployee.email}
-          </p>
+          <p><strong>First Name:</strong> {selectedEmployee.firstName}</p>
+          <p><strong>Last Name:</strong> {selectedEmployee.lastName}</p>
+          <p><strong>Email:</strong> {selectedEmployee.email}</p>
 
           <div className="action-buttons">
-            <button
-              className="approve-btn"
-              onClick={approveEmployee}
-              disabled={loading}
-            >
+            <button className="approve-btn" onClick={approveEmployee} disabled={loading}>
               {loading ? "Processing..." : "Approve"}
             </button>
-
-            <button
-              className="reject-btn"
-              onClick={rejectEmployee}
-              disabled={loading}
-            >
+            <button className="reject-btn" onClick={rejectEmployee} disabled={loading}>
               {loading ? "Processing..." : "Reject"}
             </button>
           </div>
         </div>
       )}
 
-      {/* ================= TEACHERS ================= */}
+      {/* ================= TRAINEES ================= */}
       <div className="section">
-        <h2>Pending Teachers</h2>
+        <h2>Pending Trainees</h2>
 
         {pendingTeachers.length === 0 ? (
-          <p className="empty-text">No pending teachers</p>
+          <p className="empty-text">No pending trainees</p>
         ) : (
           pendingTeachers.map((teacher) => (
             <div
@@ -155,9 +153,7 @@ const AdminDashboard = () => {
                 setSelectedEmployee(null);
               }}
             >
-              <strong>
-                {teacher.firstName} {teacher.lastName}
-              </strong>
+              <strong>{teacher.firstName} {teacher.lastName}</strong>
               <span>{teacher.email}</span>
             </div>
           ))
@@ -166,31 +162,16 @@ const AdminDashboard = () => {
 
       {selectedTeacher && (
         <div className="detail-box">
-          <h3>Teacher Details</h3>
-          <p>
-            <strong>First Name:</strong> {selectedTeacher.firstName}
-          </p>
-          <p>
-            <strong>Last Name:</strong> {selectedTeacher.lastName}
-          </p>
-          <p>
-            <strong>Email:</strong> {selectedTeacher.email}
-          </p>
+          <h3>Trainee Details</h3>
+          <p><strong>First Name:</strong> {selectedTeacher.firstName}</p>
+          <p><strong>Last Name:</strong> {selectedTeacher.lastName}</p>
+          <p><strong>Email:</strong> {selectedTeacher.email}</p>
 
           <div className="action-buttons">
-            <button
-              className="approve-btn"
-              onClick={approveTeacher}
-              disabled={loading}
-            >
+            <button className="approve-btn" onClick={approveTeacher} disabled={loading}>
               {loading ? "Processing..." : "Approve"}
             </button>
-
-            <button
-              className="reject-btn"
-              onClick={rejectTeacher}
-              disabled={loading}
-            >
+            <button className="reject-btn" onClick={rejectTeacher} disabled={loading}>
               {loading ? "Processing..." : "Reject"}
             </button>
           </div>

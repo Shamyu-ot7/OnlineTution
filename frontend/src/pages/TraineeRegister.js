@@ -1,9 +1,8 @@
-
 import React, { useState } from "react";
 import API_BASE_URL from "../config/api";
 import "../styles/register.css";
 
-const TrainerRegister = () => {
+const TraineeRegister = () => {
   const [form, setForm] = useState({
     salutation: "Mr.",
     firstName: "",
@@ -18,7 +17,6 @@ const TrainerRegister = () => {
 
   const [degreeFile, setDegreeFile] = useState(null);
 
-  // 🔐 Strong password rule
   const passwordRegex =
     /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
@@ -31,57 +29,54 @@ const TrainerRegister = () => {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!passwordRegex.test(form.password)) {
-    alert(
-      "Password must be at least 8 characters with 1 uppercase, 1 number, and 1 special character"
-    );
-    return;
-  }
-
-  if (form.password !== form.confirmPassword) {
-    alert("Passwords do not match");
-    return;
-  }
-
-  const formData = new FormData();
-  Object.keys(form).forEach((key) => {
-    formData.append(key, form[key]);
-  });
-
-  if (degreeFile) {
-    formData.append("degreeCertificate", degreeFile);
-  }
-
-  try {
-    const response = await fetch(
-      `${API_BASE_URL}/api/teacher/register`,   // ✅ FIXED
-      {
-        method: "POST",
-        body: formData
-      }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
-      alert("Trainer registered successfully! Waiting for admin approval.");
-      window.location.href = "/login";
-    } else {
-      alert(data.message || "Registration failed");
+    if (!passwordRegex.test(form.password)) {
+      alert("Password must be at least 8 characters with 1 uppercase, 1 number, and 1 special character");
+      return;
     }
-  } catch (error) {
-    alert("Server error");
-    console.error(error);
-  }
-};
 
+    if (form.password !== form.confirmPassword) {
+      alert("Passwords do not match");
+      return;
+    }
+
+    const formData = new FormData();
+    Object.keys(form).forEach((key) => {
+      formData.append(key, form[key]);
+    });
+
+    if (degreeFile) {
+      formData.append("degreeCertificate", degreeFile);
+    }
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/teacher/register`,
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("Trainee registered successfully! Waiting for admin approval.");
+        window.location.href = "/login";
+      } else {
+        alert(data.message || "Registration failed");
+      }
+    } catch (error) {
+      alert("Server error");
+      console.error(error);
+    }
+  };
 
   return (
     <div className="register-page">
       <div className="register-form">
-        <h2>Register as Trainer</h2>
+        <h2>Register as Trainee</h2>
 
         <form onSubmit={handleSubmit} encType="multipart/form-data">
           <div className="name-fields">
@@ -173,4 +168,4 @@ const TrainerRegister = () => {
   );
 };
 
-export default TrainerRegister;
+export default TraineeRegister;
