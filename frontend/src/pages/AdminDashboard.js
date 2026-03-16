@@ -58,7 +58,7 @@ const AdminDashboard = () => {
     setLoading(false);
   };
 
-  // Approve Teacher/Trainee
+  // Approve Teacher/Faculty
   const approveTeacher = async () => {
     if (!selectedTeacher) return;
     setLoading(true);
@@ -75,7 +75,7 @@ const AdminDashboard = () => {
     setLoading(false);
   };
 
-  // Reject Teacher/Trainee
+  // Reject Teacher/Faculty
   const rejectTeacher = async () => {
     if (!selectedTeacher) return;
     setLoading(true);
@@ -137,12 +137,12 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      {/* ================= TRAINEES ================= */}
+      {/* ================= FACULTY ================= */}
       <div className="section">
-        <h2>Pending Trainees</h2>
+        <h2>Pending Faculty</h2>
 
         {pendingTeachers.length === 0 ? (
-          <p className="empty-text">No pending trainees</p>
+          <p className="empty-text">No pending faculty</p>
         ) : (
           pendingTeachers.map((teacher) => (
             <div
@@ -162,7 +162,7 @@ const AdminDashboard = () => {
 
       {selectedTeacher && (
         <div className="detail-box">
-          <h3>Trainee Details</h3>
+          <h3>Faculty Details</h3>
           <p><strong>First Name:</strong> {selectedTeacher.firstName}</p>
           <p><strong>Last Name:</strong> {selectedTeacher.lastName}</p>
           <p><strong>Email:</strong> {selectedTeacher.email}</p>

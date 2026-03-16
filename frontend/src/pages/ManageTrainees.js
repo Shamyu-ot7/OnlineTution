@@ -58,7 +58,7 @@ const ManageTrainees = () => {
   });
 
   const filterOptions = [
-    { value: 'All', label: 'All Trainees' },
+    { value: 'All', label: 'All Faculty' },
     { value: 'pending', label: 'Pending Approval' },
     { value: 'approved', label: 'Approved Only' },
     { value: 'active', label: 'Active' },
@@ -83,7 +83,7 @@ const ManageTrainees = () => {
         setStats(response.data.stats);
       }
     } catch (error) {
-      console.error('Failed to fetch trainees:', error);
+      console.error('Failed to fetch faculty:', error);
     } finally {
       setLoading(false);
     }
@@ -181,19 +181,19 @@ const ManageTrainees = () => {
       fetchTrainees();
     } catch (error) {
       console.error('Approval failed:', error);
-      alert('Something went wrong while updating trainee status.');
+      alert('Something went wrong while updating faculty status.');
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this trainee? This action cannot be undone.')) return;
+    if (!window.confirm('Are you sure you want to delete this faculty member? This action cannot be undone.')) return;
     try {
       await axios.delete(`${API_BASE_URL}/api/admin/trainees/${id}`);
-      alert('Trainee deleted successfully');
+      alert('Faculty deleted successfully');
       fetchTrainees();
     } catch (error) {
-      console.error('Error deleting trainee:', error);
-      alert('Failed to delete trainee');
+      console.error('Error deleting faculty:', error);
+      alert('Failed to delete faculty');
     }
   };
 
@@ -204,7 +204,7 @@ const ManageTrainees = () => {
       fetchTrainees();
     } catch (error) {
       console.error('Error toggling status:', error);
-      alert('Failed to update trainee status');
+      alert('Failed to update faculty status');
     }
   };
 
@@ -225,9 +225,9 @@ const ManageTrainees = () => {
         <div className="teacher-header-content">
           <h2>
             <FaChalkboardTeacher className="teacher-header-icon" />
-            Manage Trainees
+            Manage Faculty
           </h2>
-          <p>Manage trainee registrations and approvals</p>
+          <p>Manage faculty registrations and approvals</p>
         </div>
 
         <div className="teacher-statistics-row">
@@ -257,7 +257,7 @@ const ManageTrainees = () => {
             <FaSearch className="teachers-search-icon" />
             <input
               type="text"
-              placeholder="Search trainees by name, email, or phone..."
+              placeholder="Search faculty by name, email, or phone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="teachers-search-input"
@@ -287,24 +287,24 @@ const ManageTrainees = () => {
 
           <button onClick={() => openModal('add')} className="add-teacher-btn">
             <FaPlus className="teacher-btn-icon" />
-            Add Trainee
+            Add Faculty
           </button>
         </div>
       </div>
 
-      {/* Trainees Grid */}
+      {/* Faculty Grid */}
       <div className="teachers-main-container">
         {loading ? (
           <div className="teachers-loading-spinner">
             <div className="teachers-spinner"></div>
-            <p>Loading trainees...</p>
+            <p>Loading faculty...</p>
           </div>
         ) : (
           <div className="teachers-cards-grid">
             {trainees.length === 0 ? (
               <div className="teachers-no-data">
                 <FaChalkboardTeacher className="teachers-no-data-icon" />
-                <p>No trainees found</p>
+                <p>No faculty found</p>
               </div>
             ) : (
               trainees.map((trainee, index) => (
@@ -325,7 +325,7 @@ const ManageTrainees = () => {
                         <h3 className="teacher-name">
                           {`${trainee.salutation || ''} ${trainee.firstName} ${trainee.lastName}`.trim()}
                         </h3>
-                        <p className="teacher-role">Trainee</p>
+                        <p className="teacher-role">Faculty</p>
                       </div>
                       <div className="teacher-meta">
                         <span className={`status-badge ${getStatusClass(trainee)}`}>
@@ -444,7 +444,7 @@ const ManageTrainees = () => {
           <div className="teacher-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="teacher-modal-header">
               <h3 className="modal-title">
-                {modalType === 'add' ? 'Add New Trainee' : modalType === 'edit' ? 'Edit Trainee' : 'Trainee Details'}
+                {modalType === 'add' ? 'Add New Faculty' : modalType === 'edit' ? 'Edit Faculty' : 'Faculty Details'}
               </h3>
               <button className="modal-close" onClick={closeModal}><FaTimes /></button>
             </div>
@@ -583,13 +583,13 @@ const ManageTrainees = () => {
 
                   <div className="form-group">
                     <label className="form-label">Notes</label>
-                    <textarea name="notes" value={formData.notes} onChange={handleInputChange} className="form-textarea" placeholder="Additional notes about the trainee" rows="3" />
+                    <textarea name="notes" value={formData.notes} onChange={handleInputChange} className="form-textarea" placeholder="Additional notes about the faculty member" rows="3" />
                   </div>
 
                   <div className="form-actions">
                     <button type="button" onClick={closeModal} className="btn-cancel">Cancel</button>
                     <button type="submit" className="btn-submit">
-                      {modalType === 'add' ? 'Add Trainee' : 'Update Trainee'}
+                      {modalType === 'add' ? 'Add Faculty' : 'Update Faculty'}
                     </button>
                   </div>
                 </form>
